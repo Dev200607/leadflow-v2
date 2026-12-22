@@ -1,0 +1,211 @@
+{
+  "name": "Lead Enrichment Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-enrich",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook",
+      "name": "Webhook - New Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [250, 300],
+      "webhookId": "lead-enrich"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Validate webhook secret\nconst secret = $json[\"headers\"][\"x-webhook-secret\"];\nconst expectedSecret = $env.N8N_WEBHOOK_SECRET;\n\nif (secret !== expectedSecret) {\n  throw new Error(\"Invalid webhook secret\");\n}\n\n// Extract lead ID from body\nconst leadId = $json[\"body\"][\"lead_id\"];\n\nif (!leadId) {\n  throw new Error(\"lead_id is required\");\n}\n\nreturn { lead_id: leadId };"
+      },
+      "id": "validate",
+      "name": "Validate Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// In production, replace with actual enrichment API calls\n// This is a mock enrichment for demo purposes\n\nconst leadId = $json.lead_id;\n\n// Simulate enrichment data - replace with real API calls\n// Example: Clearbit, Apollo, Hunter, etc.\nconst mockEnrichment = {\n  company: {\n    name: \"Acme Corporation\",\n    domain: \"acme.com\",\n    industry: \"Software Development\",\n    size: \"51-200\",\n    location: \"San Francisco, CA\",\n    linkedin: \"https://linkedin.com/company/acme\",\n    logo: \"https://logo.clearbit.com/acme.com\"\n  },\n  person: {\n    name: \"John Doe\",\n    title: \"Senior Software Engineer\",\n    linkedin: \"https://linkedin.com/in/johndoe\",\n    twitter: \"https://twitter.com/johndoe\",\n    location: \"San Francisco, CA\"\n  },\n  tech_stack: [\"React\", \"Node.js\", \"PostgreSQL\", \"AWS\", \"Docker\"],\n  funding: {\n    raised: \"$15M Series A\",\n    stage: \"Series A\",\n    investors: [\"Sequoia\", \"Andreessen Horowitz\"]\n  }\n};\n\n// Simple scoring algorithm\nlet score = 20; // Base score\n\n// Company size scoring\nconst sizeScores = {\n  \"1-10\": 5,\n  \"11-50\": 15,\n  \"51-200\": 25,\n  \"201-500\": 30,\n  \"501-1000\": 35,\n  \"1001-5000\": 40,\n  \"5001-10000\": 45,\n  \"10001+\": 50\n};\nscore += sizeScores[mockEnrichment.company.size] || 0;\n\n// Industry scoring (B2B SaaS gets higher)\nconst b2bIndustries = [\"Software\", \"SaaS\", \"Technology\", \"B2B\", \"Enterprise\"];\nif (b2bIndustries.some(i => mockEnrichment.company.industry.includes(i))) {\n  score += 15;\n}\n\n// Role scoring\nconst seniorRoles = [\"CTO\", \"VP\", \"Director\", \"Head\", \"Lead\", \"Principal\", \"Senior\"];\nif (seniorRoles.some(r => mockEnrichment.person.title.includes(r))) {\n  score += 20;\n}\n\n// Tech stack scoring\nconst modernStack = [\"React\", \"TypeScript\", \"Node.js\", \"Python\", \"Go\", \"Kubernetes\", \"AWS\"];\nconst stackMatches = mockEnrichment.tech_stack.filter(t => modernStack.includes(t)).length;\nscore += Math.min(stackMatches * 3, 15);\n\n// Funding scoring\nif (mockEnrichment.funding?.raised) {\n  score += 10;\n}\n\n// Cap at 100\nscore = Math.min(score, 100);\n\nreturn {\n  lead_id: leadId,\n  enrichment_data: mockEnrichment,\n  score: score\n};"
+      },
+      "id": "enrich",
+      "name": "Enrich & Score Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [750, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/leads?id=eq.{{ $json.lead_id }}",
+        "method": "PATCH",
+        "jsonParameters": true,
+        "options": {},
+        "headerParametersJson": "{\n  \"Authorization\": \"Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}\",\n  \"apikey\": \"{{ $env.SUPABASE_SERVICE_ROLE_KEY }}\",\n  \"Content-Type\": \"application/json\",\n  \"Prefer\": \"return=representation\"\n}",
+        "bodyParametersJson": "{\n  \"enrichment_data\": {{ JSON.stringify($json.enrichment_data) }},\n  \"score\": {{ $json.score }},\n  \"status\": \"{{ $json.score >= 70 ? 'qualified' : 'enriched' }}\",\n  \"enriched_at\": \"{{ new Date().toISOString() }}\"\n}"
+      },
+      "id": "updateSupabase",
+      "name": "Update Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1000, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.score }}",
+              "operation": "largerEqual",
+              "value2": 70
+            }
+          ]
+        }
+      },
+      "id": "checkQualified",
+      "name": "Qualified?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1250, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "method": "POST",
+        "jsonParameters": true,
+        "options": {},
+        "headerParametersJson": "{\n  \"Content-Type\": \"application/json\"\n}",
+        "bodyParametersJson": "{\n  \"text\": \"*🎯 New Qualified Lead!*\\n*Score:* {{ $json.score }}/100\\n*Name:* {{ $json.enrichment_data.person?.name }}\\n*Company:* {{ $json.enrichment_data.company?.name }} ({{ $json.enrichment_data.company?.size }})\\n*Role:* {{ $json.enrichment_data.person?.title }}\\n*Industry:* {{ $json.enrichment_data.company?.industry }}\\n*Tech Stack:* {{ $json.enrichment_data.tech_stack?.join(\", \") }}\\n\\n<{{ $env.NEXT_PUBLIC_APP_URL }}/dashboard|View in Dashboard>\"\n}"
+      },
+      "id": "slackNotify",
+      "name": "Slack Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1500, 200]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.EMAIL_WEBHOOK_URL }}",
+        "method": "POST",
+        "jsonParameters": true,
+        "options": {},
+        "headerParametersJson": "{\n  \"Content-Type\": \"application/json\"\n}",
+        "bodyParametersJson": "{\n  \"to\": \"{{ $env.SALES_EMAIL }}\",\n  \"subject\": \"🎯 New Qualified Lead - {{ $json.enrichment_data.company?.name }} (Score: {{ $json.score }})\",\n  \"html\": \"<h2>New Qualified Lead</h2><p><strong>Score:</strong> {{ $json.score }}/100</p><p><strong>Name:</strong> {{ $json.enrichment_data.person?.name }}</p><p><strong>Company:</strong> {{ $json.enrichment_data.company?.name }}</p><p><strong>Role:</strong> {{ $json.enrichment_data.person?.title }}</p><p><strong>Industry:</strong> {{ $json.enrichment_data.company?.industry }}</p><p><strong>Size:</strong> {{ $json.enrichment_data.company?.size }}</p><p><strong>Tech Stack:</strong> {{ $json.enrichment_data.tech_stack?.join(\", \") }}</p><p><a href='{{ $env.NEXT_PUBLIC_APP_URL }}/dashboard'>View in Dashboard</a></p>\"\n}"
+      },
+      "id": "emailNotify",
+      "name": "Email Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1500, 400]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "options": {},
+        "responseData": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "Content-Type": "application/json"
+          },
+          "responseBody": "={{ JSON.stringify({ success: true, lead_id: $json[\"lead_id\"], score: $json[\"score\"] }) }}"
+        }
+      },
+      "id": "respond",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1500, 300]
+    }
+  ],
+  "connections": {
+    "Webhook - New Lead": {
+      "main": [
+        [
+          {
+            "node": "Validate Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Request": {
+      "main": [
+        [
+          {
+            "node": "Enrich & Score Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich & Score Lead": {
+      "main": [
+        [
+          {
+            "node": "Update Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Supabase": {
+      "main": [
+        [
+          {
+            "node": "Qualified?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualified?": {
+      "main": [
+        [
+          {
+            "node": "Slack Notification",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Notification",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Notification": {
+      "main": [[]]
+    },
+    "Email Notification": {
+      "main": [[]]
+    },
+    "Respond to Webhook": {
+      "main": [[]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "1",
+  "tags": ["leadflow", "enrichment", "automation"]
+}
