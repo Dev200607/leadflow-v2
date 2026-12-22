@@ -91,7 +91,7 @@ export function LeadsTable({ initialLeads = [], initialTotal = 0 }: LeadsTablePr
   // Subscribe to realtime updates
   useEffect(() => {
     const channel = supabase
-      .channel('leads-changes')
+      .channel('leads-table-changes')
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'leads' },

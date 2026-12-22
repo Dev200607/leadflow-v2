@@ -4,7 +4,6 @@ import { ArrowRight, Zap, Shield, Database, Clock, Sparkles, CheckCircle, BarCha
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
-export const instant = false;
 
 export default function HomePage() {
   const features = [

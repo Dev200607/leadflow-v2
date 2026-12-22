@@ -118,7 +118,7 @@ export function DashboardClient() {
           const Icon = item.icon;
           return (
             <Card key={i} variant="glass" hover className="p-4 text-center animate-in" style={{ animationDelay: `${(i + 1) * 0.03}s` }}>
-              <div className="mx-auto mb-2 p-2 rounded-xl bg-gradient-to-br from-primary/20 to-violet-500/20 border border-primary/20">
+              <div className="w-fit mx-auto mb-2 p-2 rounded-xl bg-gradient-to-br from-primary/20 to-violet-500/20 border border-primary/20">
                 <Icon className="h-5 w-5 text-primary" />
               </div>
               <p className="font-medium text-sm">{item.label}</p>
