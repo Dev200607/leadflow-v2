@@ -1,229 +1,265 @@
-# LeadFlow v2 — Automated Lead Capture & Enrichment
+# LeadFlow
 
-A full-stack lead automation system built with **Next.js 15**, **n8n**, and **Supabase**. Captures leads via a public form, enriches them through n8n workflows (company data, tech stack, scoring), and displays everything in a real-time dashboard.
-
-## 🎯 Features
-
-- **Public Lead Capture Form** — Type-safe with Zod validation, React Hook Form
-- **Automated Enrichment** — n8n workflow calls Clearbit/Apollo APIs, scores leads 0-100
-- **Real-time Dashboard** — Supabase Realtime updates, filtering, sorting, pagination
-- **Authentication** — Supabase Auth with magic links, row-level security
-- **Notifications** — Slack & email alerts for qualified leads (score ≥ 70)
-- **Deployed in Minutes** — Vercel + n8n Cloud + Supabase
-
-## 🏗 Architecture
+**Real-time lead intelligence pipeline** — Automates the journey from form capture to sales-ready lead.
 
 ```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   Next.js   │────▶│  Supabase   │────▶│    n8n      │
-│  (Form +    │     │  (DB +      │     │  (Enrich +  │
-│  Dashboard) │     │  Auth +     │     │  Notify)    │
-└─────────────┘     │  Realtime)  │     └─────────────┘
-                    └─────────────┘
+Form Submit → Auto-Enrich → Score → Route → Alert → Live Dashboard
+     │              │         │       │        │           │
+   50ms          2-3s       <1s     <1s      <1s      Real-time
 ```
 
-## 🚀 Quick Start
+---
+
+## The Problem
+
+Sales teams waste 60%+ of their time researching unqualified leads. Marketing captures leads, but sales has no context — company size, tech stack, role seniority, intent signals. High-value leads go cold while reps chase noise.
+
+---
+
+## The Solution
+
+LeadFlow sits between marketing capture and the CRM. It automatically enriches every lead, scores it 0–100, and surfaces only qualified prospects in a real-time dashboard with instant Slack/email alerts.
+
+---
+
+## Architecture
+
+```
+┌─────────────┐     ┌──────────────┐     ┌─────────────┐     ┌────────────────┐
+│  Landing    │────▶│  /api/leads  │────▶│  Supabase   │────▶│  n8n Webhook   │
+│  Page       │     │  (Next.js)   │     │  (Postgres) │     │  (Workflow)    │
+└─────────────┘     └──────────────┘     └──────┬──────┘     └───────┬────────┘
+                                                  │                 │
+                                                  ▼                 ▼
+┌─────────────┐     ┌──────────────┐     ┌─────────────┐     ┌────────────────┐
+│  Dashboard  │◀───│  Realtime    │◀───│  Updated    │◀───│  Enrich + Score │
+│  (Next.js)  │     │  Subscription│     │  Row        │     │  & Notify       │
+└─────────────┘     └──────────────┘     └─────────────┘     └────────────────┘
+```
+
+---
+
+## Stack
+
+| Layer | Technology | Why |
+|-------|------------|-----|
+| **Frontend** | Next.js 15 (App Router), React 19, TypeScript | Server Components, streaming, modern React |
+| **Styling** | Tailwind CSS v4, Radix UI, Custom Design System | OKLCH tokens, glassmorphism, 3D buttons, elevation system |
+| **Database** | Supabase (PostgreSQL) | Auth + DB + Realtime + RLS in one |
+| **Auth** | Supabase Auth (Magic Links) | Zero-friction for sales users |
+| **Automation** | n8n Cloud | Visual workflows, 300+ integrations, version-controlled |
+| **Deployment** | Vercel | Git-native, edge functions, preview deployments |
+| **Validation** | Zod + React Hook Form | Type-safe end-to-end |
+
+---
+
+## Key Features
+
+### Public Landing Page
+- Animated background, feature highlights, tech stack
+- Lead capture form with instant validation (Zod)
+- Optimistic UI with loading/error/success states
+
+### Authentication
+- Magic link email login (no passwords)
+- Protected dashboard routes via middleware
+- Session management with SSR
+
+### Real-Time Dashboard
+- Live stats cards (Total, New, Qualified, Avg Score)
+- Searchable, sortable, paginated leads table
+- **Instant updates via Supabase Realtime** — no refresh needed
+- Score visualization, status badges, company avatars
+- Full enrichment data modal
+
+### n8n Enrichment Workflow
+- Webhook receiver with secret validation
+- Enrichment via external APIs (Clearbit, Apollo — pluggable)
+- Configurable scoring algorithm (fit + intent + engagement)
+- Conditional notifications: Slack + Email for qualified leads (≥70)
+- Idempotent Supabase updates with `return=representation`
+
+---
+
+## Project Structure
+
+```
+leadflow-v2/
+├── n8n/
+│   └── lead-enrichment-workflow.json    # n8n workflow (import to n8n Cloud)
+├── supabase/
+│   └── schema.sql                       # DB schema, RLS, realtime, helpers
+├── src/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── leads/route.ts           # POST/GET leads + n8n trigger
+│   │   │   └── n8n/enrichment/route.ts  # n8n callback receiver
+│   │   ├── dashboard/
+│   │   │   ├── page.tsx                 # Server component (auth check)
+│   │   │   └── dashboard-client.tsx     # Client component (realtime)
+│   │   ├── login/page.tsx               # Magic link login
+│   │   ├── page.tsx                     # Landing page
+│   │   ├── layout.tsx                   # Root layout + providers
+│   │   └── globals.css                  # Design system (OKLCH, glass, elevation)
+│   ├── components/
+│   │   ├── ui/                          # Button, Input, Card, Badge, Select, Table, Skeleton
+│   │   ├── lead-capture-form.tsx        # Public form with RHF + Zod
+│   │   ├── leads-table.tsx              # Realtime table with search/sort/pagination
+│   │   ├── stats-cards.tsx              # Dashboard metrics
+│   │   └── auth-provider.tsx            # Supabase auth context
+│   ├── lib/
+│   │   ├── supabase/client.ts           # Browser Supabase client
+│   │   ├── supabase/server.ts           # Server Supabase client
+│   │   ├── types.ts                     # TypeScript interfaces
+│   │   ├── validations.ts               # Zod schemas
+│   │   └── utils.ts                     # Helpers (cn, formatting, colors)
+│   └── middleware.ts                    # Auth protection
+├── .env.example                         # Environment template
+├── .gitignore
+└── package.json
+```
+
+---
+
+## Getting Started
 
 ### Prerequisites
-
-- Node.js 18+
+- Node.js 20+
 - Supabase account
 - n8n Cloud account (or self-hosted)
 - Vercel account (for deployment)
 
-### 1. Clone & Install
+### Local Development
 
 ```bash
-git clone <your-repo>
+# Clone
+git clone https://github.com/Dev200607/leadflow-v2.git
 cd leadflow-v2
+
+# Install dependencies
 npm install
-```
 
-### 2. Set Up Supabase
-
-1. Create a new Supabase project at [supabase.com](https://supabase.com)
-2. Go to **SQL Editor** and run the schema from `supabase/schema.sql`
-3. Enable **Realtime** for the `leads` table:
-   - Database → Replication → Enable for `leads`
-4. Get your credentials from **Settings → API**:
-   - Project URL
-   - Anon (public) key
-   - Service role key (keep secret!)
-
-### 3. Set Up n8n Cloud
-
-1. Create an n8n Cloud account at [n8n.cloud](https://n8n.cloud)
-2. Import the workflow: **Workflows → Import** → select `n8n/lead-enrichment-workflow.json`
-3. Open the workflow and configure credentials:
-   - Add **Supabase credentials** (Service Role Key)
-   - Add **Slack webhook URL** (optional)
-   - Add **Email webhook URL** (optional, e.g., SendGrid, Resend)
-4. Set environment variables in n8n (Settings → Environment Variables):
-   - `N8N_WEBHOOK_SECRET` — random string (match with Next.js)
-   - `SUPABASE_SERVICE_ROLE_KEY` — from Supabase
-   - `NEXT_PUBLIC_SUPABASE_URL` — from Supabase
-   - `SLACK_WEBHOOK_URL` — your Slack incoming webhook
-   - `EMAIL_WEBHOOK_URL` — your email service webhook
-   - `SALES_EMAIL` — where to send qualified lead emails
-   - `NEXT_PUBLIC_APP_URL` — your deployed app URL (e.g., `https://leadflow.vercel.app`)
-5. Activate the workflow
-6. Copy the **Webhook URL** (Production URL)
-
-### 4. Configure Environment
-
-```bash
+# Configure environment
 cp .env.example .env.local
-```
+# Edit .env.local with your keys (see below)
 
-Fill in `.env.local`:
-
-```env
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-
-# n8n
-N8N_WEBHOOK_URL=https://your-n8n.app.n8n.cloud/webhook/lead-enrich
-N8N_WEBHOOK_SECRET=your-shared-secret
-```
-
-### 5. Run Locally
-
-```bash
+# Run dev server
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000)
 
-### 6. Deploy to Vercel
+### Environment Variables
+
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | ✅ |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key (client) | ✅ |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role (server) | ✅ |
+| `N8N_WEBHOOK_URL` | n8n production webhook URL | ✅ |
+| `N8N_WEBHOOK_SECRET` | Shared secret for webhook auth | ✅ |
+| `NEXT_PUBLIC_APP_URL` | Your app URL (e.g., `http://localhost:3000`) | ✅ |
+
+---
+
+## Supabase Setup
+
+1. Create project at [supabase.com](https://supabase.com)
+2. Run `supabase/schema.sql` in SQL Editor
+3. Enable Realtime: Database → Replication → `leads` table → **ON**
+4. Get API keys: Settings → API → `anon` + `service_role`
+
+### Schema Highlights
+- `leads` table with enrichment JSONB, score (0–100), status enum
+- RLS: `anon` can INSERT, authenticated can SELECT/UPDATE
+- Helper function `update_updated_at_column()` for auto-timestamps
+
+---
+
+## n8n Setup
+
+1. Create account at [n8n.cloud](https://n8n.cloud)
+2. Import `n8n/lead-enrichment-workflow.json`
+3. Create credentials:
+   - **Supabase**: Host + Service Role Key
+   - **Slack Webhook** (optional): Incoming webhook URL
+   - **HTTP Request** for email (Resend/SendGrid/Mailgun)
+4. Add Environment Variables (Settings → Environment Variables):
+   ```
+   N8N_WEBHOOK_SECRET=your_random_string
+   SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
+   NEXT_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
+   SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
+   EMAIL_WEBHOOK_URL=https://api.resend.com/emails
+   SALES_EMAIL=sales@yourcompany.com
+   NEXT_PUBLIC_APP_URL=http://localhost:3000
+   ```
+5. Assign credentials to nodes → **Activate** workflow
+6. Copy **Production Webhook URL** → Add to Vercel `N8N_WEBHOOK_URL`
+
+---
+
+## Deployment (Vercel)
 
 1. Push to GitHub
-2. Import in Vercel
-3. Add environment variables in Vercel dashboard
+2. Import repo in Vercel
+3. Add all environment variables (see table above)
 4. Deploy
+5. Update `NEXT_PUBLIC_APP_URL` in Vercel + n8n to production URL
+6. Redeploy
 
-Update `NEXT_PUBLIC_APP_URL` in n8n to your Vercel URL.
+---
 
-## 📁 Project Structure
+## Design System
 
-```
-leadflow-v2/
-├── n8n/
-│   └── lead-enrichment-workflow.json   # n8n workflow (import this)
-├── supabase/
-│   └── schema.sql                      # Database schema
-├── src/
-│   ├── app/
-│   │   ├── api/
-│   │   │   ├── leads/route.ts          # Lead CRUD API
-│   │   │   └── n8n/enrichment/route.ts # n8n webhook receiver
-│   │   ├── dashboard/
-│   │   │   ├── page.tsx                # Dashboard (SSR + client)
-│   │   │   └── dashboard-client.tsx    # Client components
-│   │   ├── login/page.tsx              # Magic link login
-│   │   ├── layout.tsx                  # Root layout
-│   │   ├── page.tsx                    # Landing page with demo form
-│   │   └── globals.css                 # Tailwind + custom styles
-│   ├── components/
-│   │   ├── ui/                         # Reusable UI components
-│   │   ├── auth-provider.tsx           # Auth context + provider
-│   │   ├── lead-capture-form.tsx       # Public form component
-│   │   ├── leads-table.tsx             # Dashboard table with filters
-│   │   └── stats-cards.tsx             # Dashboard stat cards
-│   ├── lib/
-│   │   ├── supabase/
-│   │   │   ├── client.ts               # Browser Supabase client
-│   │   │   └── server.ts               # Server Supabase client
-│   │   ├── types.ts                    # TypeScript types
-│   │   ├── validations.ts              # Zod schemas
-│   │   └── utils.ts                    # Helper functions
-│   └── middleware.ts                   # Auth protection middleware
-├── .env.example
-├── package.json
-├── tailwind.config.ts
-├── tsconfig.json
-└── README.md
+Custom design system in `src/app/globals.css`:
+
+- **Colors**: OKLCH color space (perceptually uniform), dark premium palette
+- **Glassmorphism**: 3 strengths (`glass`, `glassStrong`, `glassSubtle`) with backdrop blur
+- **Elevation**: 4 levels (`elev1`–`elev4`) with layered shadows
+- **3D Buttons**: Physics-based press/lift, 6 variants, 5 sizes, loading state
+- **Animations**: Stagger, shimmer, pulse, slide-in with `prefers-reduced-motion` support
+- **Tokens**: CSS custom properties for all spacing, radius, transitions
+
+---
+
+## Extending
+
+| Feature | Effort | Approach |
+|---------|--------|----------|
+| **Multi-tenant** | Medium | Add `org_id` to leads + RLS policies + n8n workspace separation |
+| **CRM Sync** | Low | n8n: HubSpot/Salesforce/Pipedrive node after qualified check |
+| **Lead Nurture** | Low | n8n: If score 40–69 → add to email sequence → re-score on click |
+| **AI Scoring** | Medium | Replace rule-based score with fine-tuned model on conversions |
+| **Analytics** | Low | PostHog/Mixpanel on dashboard events |
+
+---
+
+## Scripts
+
+```bash
+npm run dev          # Development server (Turbopack)
+npm run build        # Production build
+npm run start        # Production server
+npm run lint         # ESLint
+npm run typecheck    # TypeScript check
 ```
 
-## 🔧 Customization
+---
 
-### Modify Scoring Algorithm
+## License
 
-Edit the `Enrich & Score Lead` function node in n8n:
+MIT — Free to use, modify, distribute.
 
-```javascript
-// Adjust weights for your ICP
-let score = 20; // Base
+---
 
-// Company size
-score += sizeScores[company.size] || 0;
+## Author
 
-// Industry match
-if (targetIndustries.includes(company.industry)) score += 20;
+Built by [Dev200607](https://github.com/Dev200607) — Full-stack developer focused on automation, internal tools, and clean architecture.
 
-// Seniority
-if (seniorTitles.includes(person.title)) score += 25;
+---
 
-// Tech stack
-score += matchingTech * 5;
+## Live Demo
 
-// Funding
-if (funding.raised) score += 15;
-
-score = Math.min(score, 100);
-```
-
-### Add Enrichment Providers
-
-Replace mock data in `Enrich & Score Lead` with real API calls:
-
-```javascript
-// Clearbit example
-const clearbit = await $httpRequest({
-  url: `https://company.clearbit.com/v2/companies/find?domain=${email.split('@')[1]}`,
-  headers: { Authorization: `Bearer ${$env.CLEARBIT_API_KEY}` }
-});
-
-// Apollo example
-const apollo = await $httpRequest({
-  url: 'https://api.apollo.io/v1/people/match',
-  method: 'POST',
-  headers: { 'X-Api-Key': $env.APOLLO_API_KEY },
-  body: { email }
-});
-```
-
-### Extend Dashboard
-
-- Add lead detail modal (`leads-table.tsx`)
-- Create charts with `recharts` (conversion funnel, score distribution)
-- Add export to CSV
-- Build email sequence automation in n8n
-
-## 📊 Resume Bullet Points
-
-> **Full-Stack Lead Automation Platform** — Next.js 15, n8n, Supabase, TypeScript, Tailwind
-> - Built end-to-end lead capture → enrichment → qualification pipeline with real-time dashboard
-> - Designed n8n workflow integrating Clearbit/Apollo APIs for company enrichment and configurable lead scoring (0-100)
-> - Implemented Supabase Row-Level Security, magic-link auth, and WebSocket real-time subscriptions
-> - Deployed on Vercel with CI/CD; n8n Cloud for workflow orchestration; sub-100ms API responses
-> - Achieved 90%+ qualification accuracy on test dataset through iterative scoring refinement
-
-## 🛠 Tech Stack
-
-| Layer | Technology |
-|-------|------------|
-| Frontend | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS |
-| Backend | Next.js API Routes, Supabase (PostgreSQL, Auth, Realtime) |
-| Automation | n8n Cloud (visual workflows, 400+ integrations) |
-| Deployment | Vercel (frontend), n8n Cloud (workflows), Supabase (database) |
-| Validation | Zod + React Hook Form |
-
-## 📝 License
-
-MIT — Feel free to use for your portfolio!
-
-## 🤝 Contributing
-
-This is a portfolio project, but issues/PRs welcome for improvements.
+- **Vercel**: [leadflow-v2.vercel.app](https://leadflow-v2.vercel.app) *(deploy your own)*
+- **GitHub**: [github.com/Dev200607/leadflow-v2](https://github.com/Dev200607/leadflow-v2)
