@@ -8,7 +8,14 @@ import { LeadsTable } from '@/components/leads-table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/auth-provider';
-import { Loader2, LogOut, BarChart3, Users, Sparkles, Zap, Database, Shield } from 'lucide-react';
+import { Loader2, LogOut, BarChart3, Users, Sparkles, Zap, Database, Shield, Target, TrendingUp, Globe, CheckCircle } from 'lucide-react';
+
+const features = [
+  { icon: Zap, label: 'Real-time', desc: 'Live updates via Supabase' },
+  { icon: Database, label: 'Auto-enrich', desc: 'n8n workflow pipeline' },
+  { icon: Shield, label: 'Smart scoring', desc: '0-100 qualification' },
+  { icon: Users, label: 'Team ready', desc: 'Slack & email alerts' },
+];
 
 export function DashboardClient() {
   const { user, session, loading: authLoading, signOut } = useAuth();
@@ -73,7 +80,10 @@ export function DashboardClient() {
     return (
       <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
         <div className="flex flex-col items-center gap-4">
-          <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          <div className="relative">
+            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+            <div className="absolute inset-0 rounded-full border-2 border-primary/20 animate-pulse-glow" />
+          </div>
           <p className="text-muted-foreground">Loading dashboard...</p>
         </div>
       </div>
@@ -85,12 +95,12 @@ export function DashboardClient() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="p-3 rounded-2xl bg-gradient-to-br from-primary/20 to-purple-500/20">
+          <div className="p-3 rounded-2xl bg-gradient-to-br from-primary/20 to-violet-500/20 border border-primary/20">
             <BarChart3 className="h-7 w-7 text-primary" />
           </div>
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-            <p className="text-muted-foreground mt-1">
+            <p className="text-muted-foreground/70 mt-1">
               Welcome back, <span className="font-medium text-foreground">{user?.email?.split('@')[0] || 'User'}</span>
             </p>
           </div>
@@ -104,20 +114,15 @@ export function DashboardClient() {
 
       {/* Feature highlights */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 animate-in stagger-1">
-        {[
-          { icon: Zap, label: 'Real-time', desc: 'Live updates via Supabase' },
-          { icon: Database, label: 'Auto-enrich', desc: 'n8n workflow pipeline' },
-          { icon: Shield, label: 'Smart scoring', desc: '0-100 qualification' },
-          { icon: Users, label: 'Team ready', desc: 'Slack & email alerts' },
-        ].map((item, i) => {
+        {features.map((item, i) => {
           const Icon = item.icon;
           return (
-            <Card key={i} variant="glass" className="stat-card p-4 text-center animate-in" style={{ animationDelay: `${(i + 1) * 0.05}s` }}>
-              <div className="mx-auto mb-2 p-2 rounded-xl bg-gradient-to-br from-primary/20 to-purple-500/20">
+            <Card key={i} variant="glass" hover className="p-4 text-center animate-in" style={{ animationDelay: `${(i + 1) * 0.03}s` }}>
+              <div className="mx-auto mb-2 p-2 rounded-xl bg-gradient-to-br from-primary/20 to-violet-500/20 border border-primary/20">
                 <Icon className="h-5 w-5 text-primary" />
               </div>
               <p className="font-medium text-sm">{item.label}</p>
-              <p className="text-xs text-muted-foreground">{item.desc}</p>
+              <p className="text-xs text-muted-foreground/70">{item.desc}</p>
             </Card>
           );
         })}
@@ -136,7 +141,7 @@ export function DashboardClient() {
         <CardHeader>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary/20 to-purple-500/20">
+              <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary/20 to-violet-500/20 border border-primary/20">
                 <BarChart3 className="h-5 w-5 text-primary" />
               </div>
               <div>

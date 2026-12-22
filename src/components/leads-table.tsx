@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { Lead, LeadStatus, LeadsResponse } from '@/lib/types';
+import { Lead, LeadStatus } from '@/lib/types';
 import { formatDate, getScoreColor, getStatusColor, getInitials, cn } from '@/lib/utils';
 import {
   Table,
@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Search, Filter, ChevronDown, ChevronUp, Loader2, RefreshCw, MoreVertical, ExternalLink } from 'lucide-react';
+import { Search, Filter, ChevronDown, ChevronUp, Loader2, RefreshCw, MoreVertical, ExternalLink, TrendingUp, Building2, User, Mail, Phone } from 'lucide-react';
 
 const STATUS_OPTIONS: { value: LeadStatus; label: string }[] = [
   { value: 'new', label: 'New' },
@@ -28,11 +28,11 @@ const STATUS_OPTIONS: { value: LeadStatus; label: string }[] = [
   { value: 'contacted', label: 'Contacted' },
 ];
 
-const STATUS_COLORS: Record<LeadStatus, { variant: 'default' | 'secondary' | 'success' | 'warning' | 'destructive' | 'premium'; dot: boolean }> = {
+const STATUS_BADGE_CONFIG: Record<LeadStatus, { variant: 'default' | 'secondary' | 'success' | 'warning' | 'destructive' | 'outline' | 'premium' | 'info'; dot: boolean; pulse?: boolean }> = {
   new: { variant: 'default', dot: true },
-  enriching: { variant: 'secondary', dot: true },
+  enriching: { variant: 'info', dot: true, pulse: true },
   enriched: { variant: 'default', dot: false },
-  qualified: { variant: 'success', dot: true },
+  qualified: { variant: 'success', dot: true, pulse: true },
   disqualified: { variant: 'destructive', dot: false },
   contacted: { variant: 'warning', dot: false },
 };
@@ -116,7 +116,7 @@ export function LeadsTable({ initialLeads = [], initialTotal = 0 }: LeadsTablePr
   };
 
   const SortIcon = ({ field }: { field: keyof Lead }) => {
-    if (sortField !== field) return <ChevronDown className="h-4 w-4 text-muted-foreground/50" />;
+    if (sortField !== field) return <ChevronDown className="h-4 w-4 text-muted-foreground/40" />;
     return sortOrder === 'asc' ? (
       <ChevronUp className="h-4 w-4 text-primary" />
     ) : (
@@ -133,7 +133,7 @@ export function LeadsTable({ initialLeads = [], initialTotal = 0 }: LeadsTablePr
           <Skeleton className="h-8 w-48" />
         </div>
         {[...Array(5)].map((_, i) => (
-          <div key={i} className="flex items-center gap-4 p-4 rounded-xl border border-border/50 bg-muted/30">
+          <div key={i} className="flex items-center gap-4 p-4 rounded-xl border border-border/50 bg-secondary/50">
             <Skeleton className="h-10 w-10 rounded-full" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-4 w-3/4" />
@@ -153,7 +153,7 @@ export function LeadsTable({ initialLeads = [], initialTotal = 0 }: LeadsTablePr
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
           <div className="relative max-w-xs w-full">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/50" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/40" />
             <Input
               placeholder="Search leads..."
               value={search}
@@ -162,6 +162,7 @@ export function LeadsTable({ initialLeads = [], initialTotal = 0 }: LeadsTablePr
                 setPage(1);
               }}
               className="pl-11"
+              icon={<Search className="h-4 w-4" />}
             />
           </div>
           <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1); }}>
@@ -184,7 +185,7 @@ export function LeadsTable({ initialLeads = [], initialTotal = 0 }: LeadsTablePr
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-border/50 overflow-hidden bg-white/50 dark:bg-gray-900/50 backdrop-blur-xl">
+      <div className="rounded-2xl border border-border overflow-hidden bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -229,60 +230,66 @@ export function LeadsTable({ initialLeads = [], initialTotal = 0 }: LeadsTablePr
           <TableBody>
             {leads.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center py-12 text-muted-foreground">
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="p-3 rounded-full bg-muted">
-                      <Search className="h-8 w-8 text-muted-foreground/50" />
+                <TableCell colSpan={8} className="text-center py-16 text-muted-foreground">
+                  <div className="flex flex-col items-center gap-4">
+                    <div className="p-3 rounded-full bg-secondary/50">
+                      <Search className="h-8 w-8 text-muted-foreground/40" />
                     </div>
-                    <p className="font-medium">No leads found</p>
-                    <p className="text-sm">Try adjusting your filters or search term</p>
+                    <p className="font-medium text-foreground">No leads found</p>
+                    <p className="text-sm text-muted-foreground">Try adjusting your filters or search term</p>
                   </div>
                 </TableCell>
               </TableRow>
             ) : (
               leads.map((lead, rowIndex) => (
-                <TableRow key={lead.id} className="animate-in" style={{ animationDelay: `${rowIndex * 0.03}s` }}>
-                  <TableCell className="font-mono text-xs text-muted-foreground/80">{formatDate(lead.created_at)}</TableCell>
+                <TableRow key={lead.id} className="animate-in" style={{ animationDelay: `${Math.min(rowIndex * 0.02, 0.15)}s` }}>
+                  <TableCell className="font-mono text-xs text-muted-foreground/60">{formatDate(lead.created_at)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-purple-500/20 text-sm font-semibold text-primary">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-violet-500/20 text-sm font-semibold text-primary">
                         {getInitials(lead.first_name, lead.last_name)}
                       </div>
                       <div>
                         <p className="font-medium text-foreground">{lead.first_name} {lead.last_name}</p>
                         {lead.phone && (
-                          <p className="text-xs text-muted-foreground flex items-center gap-1">
-                            <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                          <p className="text-xs text-muted-foreground/70 flex items-center gap-1">
+                            <Phone className="h-3 w-3" />
                             {lead.phone}
                           </p>
                         )}
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-sm text-muted-foreground/80">{lead.email}</TableCell>
+                  <TableCell className="font-mono text-sm text-muted-foreground/70">{lead.email}</TableCell>
                   <TableCell>
                     {lead.company ? (
-                      <span className="font-medium">{lead.company}</span>
+                      <div className="flex items-center gap-2">
+                        <Building2 className="h-3.5 w-3.5 text-muted-foreground/50" />
+                        <span className="font-medium">{lead.company}</span>
+                      </div>
                     ) : (
-                      <span className="text-muted-foreground/60">—</span>
+                      <span className="text-muted-foreground/50">—</span>
                     )}
                   </TableCell>
                   <TableCell>
                     {lead.role ? (
-                      <span className="text-sm">{lead.role}</span>
+                      <div className="flex items-center gap-2">
+                        <User className="h-3.5 w-3.5 text-muted-foreground/50" />
+                        <span className="text-sm">{lead.role}</span>
+                      </div>
                     ) : (
-                      <span className="text-muted-foreground/60">—</span>
+                      <span className="text-muted-foreground/50">—</span>
                     )}
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3">
                       <span className={cn('badge-premium px-3 py-1 font-mono font-semibold', getScoreColor(lead.score))}>
                         {lead.score}/100
                       </span>
                       {/* Score bar */}
-                      <div className="hidden sm:block h-2 w-20 bg-muted rounded-full overflow-hidden">
+                      <div className="hidden sm:block h-2 w-24 bg-secondary rounded-full overflow-hidden">
                         <div
-                          className={cn('h-full rounded-full transition-all duration-500', getScoreColor(lead.score).replace('bg-', 'bg-').replace('text-', ''))}
+                          className={cn('h-full rounded-full transition-all duration-500 ease-out', getScoreColor(lead.score).replace('bg-', 'bg-').replace('text-', ''))}
                           style={{ width: `${lead.score}%` }}
                         />
                       </div>
@@ -290,15 +297,16 @@ export function LeadsTable({ initialLeads = [], initialTotal = 0 }: LeadsTablePr
                   </TableCell>
                   <TableCell>
                     <Badge
-                      variant={STATUS_COLORS[lead.status].variant}
-                      dot={STATUS_COLORS[lead.status].dot}
+                      variant={STATUS_BADGE_CONFIG[lead.status].variant}
+                      dot={STATUS_BADGE_CONFIG[lead.status].dot}
+                      pulse={STATUS_BADGE_CONFIG[lead.status].pulse}
                       size="sm"
                     >
                       {lead.status.charAt(0).toUpperCase() + lead.status.slice(1)}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" className="text-muted-foreground/60 hover:text-foreground hover:bg-accent">
+                    <Button variant="ghost" size="icon" className="text-muted-foreground/50 hover:text-foreground hover:bg-accent">
                       <MoreVertical className="h-4 w-4" />
                     </Button>
                   </TableCell>

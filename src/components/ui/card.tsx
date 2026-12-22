@@ -1,19 +1,29 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { variant?: 'premium' | 'default' | 'glass' | 'glassStrong'; hover?: boolean }>(
-  ({ className, variant = 'premium', hover, ...props }, ref) => {
+interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: 'default' | 'glass' | 'glassStrong' | 'glassSubtle' | 'elevated';
+  hover?: boolean;
+  interactive?: boolean;
+}
+
+const Card = React.forwardRef<HTMLDivElement, CardProps>(
+  ({ className, variant = 'default', hover, interactive, ...props }, ref) => {
     const variants = {
-      premium: 'rounded-2xl border border-border/50 bg-white/60 dark:bg-gray-900/60 backdrop-blur-xl shadow-sm',
-      default: 'rounded-xl border border-border bg-card text-card-foreground shadow-sm',
-      glass: 'glass rounded-2xl',
-      glassStrong: 'glass-strong rounded-2xl',
+      default: 'rounded-2xl bg-card border border-border',
+      glass: 'rounded-2xl glass',
+      glassStrong: 'rounded-2xl glass-strong',
+      glassSubtle: 'rounded-2xl glass-subtle',
+      elevated: 'rounded-2xl bg-card border border-border elev-2',
     };
+
+    const hoverStyles = hover ? 'transition-all duration-300 hover:elev-3 hover:border-border-strong hover:-translate-y-1' : '';
+    const interactiveStyles = interactive ? 'cursor-pointer active:scale-[0.99] active:translate-y-0' : '';
 
     return (
       <div
         ref={ref}
-        className={cn(variants[variant], hover && 'transition-all duration-300 hover:shadow-lg hover:border-border/30 hover:-translate-y-1', className)}
+        className={cn(variants[variant], hoverStyles, interactiveStyles, className)}
         {...props}
       />
     );
