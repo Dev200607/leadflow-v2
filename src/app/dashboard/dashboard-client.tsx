@@ -8,7 +8,7 @@ import { LeadsTable } from '@/components/leads-table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/auth-provider';
-import { Loader2, LogOut, BarChart3, Users } from 'lucide-react';
+import { Loader2, LogOut, BarChart3, Users, Sparkles, Zap, Database, Shield } from 'lucide-react';
 
 export function DashboardClient() {
   const { user, session, loading: authLoading, signOut } = useAuth();
@@ -71,26 +71,56 @@ export function DashboardClient() {
 
   if (authLoading || loading) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-4rem)]">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          <p className="text-muted-foreground">Loading dashboard...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 space-y-6">
+    <div className="container mx-auto px-4 py-8 space-y-8 animate-in">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">Dashboard</h1>
-          <p className="text-muted-foreground mt-1">
-            Welcome back, {user?.email?.split('@')[0] || 'User'}
-          </p>
+        <div className="flex items-center gap-4">
+          <div className="p-3 rounded-2xl bg-gradient-to-br from-primary/20 to-purple-500/20">
+            <BarChart3 className="h-7 w-7 text-primary" />
+          </div>
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+            <p className="text-muted-foreground mt-1">
+              Welcome back, <span className="font-medium text-foreground">{user?.email?.split('@')[0] || 'User'}</span>
+            </p>
+          </div>
         </div>
-        <Button variant="outline" size="sm" onClick={signOut}>
-          <LogOut className="h-4 w-4 mr-2" />
-          Sign Out
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button variant="secondary" size="sm" onClick={signOut} icon={<LogOut className="h-4 w-4" />} iconPosition="left">
+            Sign Out
+          </Button>
+        </div>
+      </div>
+
+      {/* Feature highlights */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 animate-in stagger-1">
+        {[
+          { icon: Zap, label: 'Real-time', desc: 'Live updates via Supabase' },
+          { icon: Database, label: 'Auto-enrich', desc: 'n8n workflow pipeline' },
+          { icon: Shield, label: 'Smart scoring', desc: '0-100 qualification' },
+          { icon: Users, label: 'Team ready', desc: 'Slack & email alerts' },
+        ].map((item, i) => {
+          const Icon = item.icon;
+          return (
+            <Card key={i} variant="glass" className="stat-card p-4 text-center animate-in" style={{ animationDelay: `${(i + 1) * 0.05}s` }}>
+              <div className="mx-auto mb-2 p-2 rounded-xl bg-gradient-to-br from-primary/20 to-purple-500/20">
+                <Icon className="h-5 w-5 text-primary" />
+              </div>
+              <p className="font-medium text-sm">{item.label}</p>
+              <p className="text-xs text-muted-foreground">{item.desc}</p>
+            </Card>
+          );
+        })}
       </div>
 
       {/* Stats Cards */}
@@ -102,15 +132,21 @@ export function DashboardClient() {
       />
 
       {/* Leads Table */}
-      <Card>
+      <Card variant="glass">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5" />
-            All Leads
-            <span className="text-sm font-normal text-muted-foreground">({total} total)</span>
-          </CardTitle>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary/20 to-purple-500/20">
+                <BarChart3 className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="text-xl">All Leads</CardTitle>
+                <p className="text-sm text-muted-foreground">{total} total leads captured</p>
+              </div>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-0">
           <LeadsTable initialLeads={leads} initialTotal={total} />
         </CardContent>
       </Card>

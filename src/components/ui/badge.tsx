@@ -2,28 +2,43 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: 'default' | 'secondary' | 'destructive' | 'outline';
+  variant?: 'default' | 'secondary' | 'success' | 'warning' | 'destructive' | 'outline' | 'premium';
+  size?: 'sm' | 'md' | 'lg';
+  dot?: boolean;
 }
 
 const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
-  ({ className, variant = 'default', ...props }, ref) => {
+  ({ className, variant = 'default', size = 'md', dot, children, ...props }, ref) => {
     const variants = {
-      default: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/80',
-      secondary: 'border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80',
-      destructive: 'border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80',
-      outline: 'text-foreground',
+      default: 'bg-primary/10 text-primary dark:bg-primary/20 border border-primary/20',
+      secondary: 'bg-secondary text-secondary-foreground border border-border',
+      success: 'bg-green-500/10 text-green-600 dark:bg-green-500/20 dark:text-green-400 border border-green-500/20',
+      warning: 'bg-yellow-500/10 text-yellow-600 dark:bg-yellow-500/20 dark:text-yellow-400 border border-yellow-500/20',
+      destructive: 'bg-red-500/10 text-red-600 dark:bg-red-500/20 dark:text-red-400 border border-red-500/20',
+      outline: 'border-border bg-transparent',
+      premium: 'bg-gradient-to-r from-primary/10 to-purple-500/10 text-primary dark:from-primary/20 dark:to-purple-500/20 border border-primary/20',
+    };
+
+    const sizes = {
+      sm: 'px-2 py-0.5 text-[11px] gap-1',
+      md: 'px-2.5 py-1 text-xs gap-1.5',
+      lg: 'px-3 py-1.5 text-sm gap-2',
     };
 
     return (
       <div
         ref={ref}
         className={cn(
-          'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+          'inline-flex items-center font-medium rounded-full border',
           variants[variant],
+          sizes[size],
           className
         )}
         {...props}
-      />
+      >
+        {dot && <span className="relative flex h-1.5 w-1.5 rounded-full bg-current" />}
+        {children}
+      </div>
     );
   }
 );
