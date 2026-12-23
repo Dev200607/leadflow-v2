@@ -4,6 +4,27 @@
 
 LeadFlow captures website leads, scores them automatically and alerts the team on Slack about the qualified ones.
 
+## Features
+
+- Public lead capture form with input validation and duplicate email checks
+- Automatic rule-based lead scoring (0-100) with the reasons saved for each lead
+- Slack alerts for qualified leads
+- Dashboard with stats, search and status filter
+- Passwordless magic link login
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Lead form] --> B[Next.js API]
+  B --> C[(Supabase)]
+  B --> D[n8n webhook]
+  D --> E[Score lead]
+  E --> C
+  E -->|score 70+| F[Slack]
+  C --> G[Dashboard]
+```
+
 ## How it works
 
 1. A visitor submits the public form, and Next.js saves the lead in Supabase.
@@ -35,3 +56,32 @@ LeadFlow captures website leads, scores them automatically and alerts the team o
 ## Stack
 
 Next.js, Supabase (Postgres and Auth), n8n, Slack, Vercel.
+
+## Environment variables
+
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public key used by the browser |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key, never expose it |
+| `N8N_WEBHOOK_URL` | Production webhook URL from n8n |
+| `N8N_WEBHOOK_SECRET` | Shared secret, same value as n8n Header Auth |
+
+## Security
+
+- The n8n webhook requires a secret header.
+- Listing leads through `/api/leads` requires a logged-in user.
+- New sign-ups are disabled in Supabase, so only invited users reach the dashboard.
+
+## Limitations and next steps
+
+- Scoring is rule-based and trusts what the visitor types.
+- Planned: company data from an enrichment API, LLM-assisted scoring, email alerts and spam protection on the form.
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+## Author
+
+Keshav Dev Singh
