@@ -15,9 +15,9 @@ interface LeadCaptureFormProps {
 
 const features = [
   { icon: Zap, label: 'Instant capture', desc: 'Sub-100ms form submission' },
-  { icon: Database, label: 'Auto-enrichment', desc: 'Company data + tech stack' },
+  { icon: Database, label: 'Auto-scoring', desc: 'Rule-based lead score' },
   { icon: Shield, label: 'Smart scoring', desc: '0-100 qualification' },
-  { icon: Clock, label: 'Real-time alerts', desc: 'Slack & email notifications' },
+  { icon: Clock, label: 'Real-time alerts', desc: 'Slack notifications' },
 ];
 
 export function LeadCaptureForm({ onSuccess }: LeadCaptureFormProps) {
@@ -79,9 +79,9 @@ export function LeadCaptureForm({ onSuccess }: LeadCaptureFormProps) {
         <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-violet-500/20 border border-primary/20">
           <Sparkles className="h-8 w-8 text-primary" />
         </div>
-        <CardTitle className="text-2xl font-bold tracking-tight">Start Your Free Enrichment</CardTitle>
+        <CardTitle className="text-2xl font-bold tracking-tight">Get In Touch</CardTitle>
         <CardDescription className="text-muted-foreground/80 text-base max-w-lg mx-auto">
-          Enter your work email and we'll enrich your profile with company data, tech stack &amp; funding info
+          Share your details and our team will get back to you
         </CardDescription>
       </CardHeader>
 
@@ -111,7 +111,7 @@ export function LeadCaptureForm({ onSuccess }: LeadCaptureFormProps) {
             </div>
             <div>
               <p className="font-medium text-success">Lead captured successfully!</p>
-              <p className="text-sm text-success/80">Enrichment pipeline triggered. Check dashboard in a few seconds.</p>
+              <p className="text-sm text-success/80">Thanks! We have received your details.</p>
             </div>
           </div>
         )}
@@ -153,7 +153,7 @@ export function LeadCaptureForm({ onSuccess }: LeadCaptureFormProps) {
             {...register('email')}
             disabled={submitStatus === 'submitting'}
             icon={<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>}
-            hint="We'll use this to enrich your company data"
+            hint="A work email is preferred"
           />
 
           <Input
@@ -182,7 +182,7 @@ export function LeadCaptureForm({ onSuccess }: LeadCaptureFormProps) {
           />
 
           <Button type="submit" className="w-full" size="xl" loading={submitStatus === 'submitting'} icon={<ArrowRight className="h-5 w-5" />} iconPosition="right">
-            {submitStatus === 'submitting' ? 'Enriching...' : 'Enrich My Profile'}
+            {submitStatus === 'submitting' ? 'Submitting...' : 'Submit'}
           </Button>
 
           <p className="text-center text-xs text-muted-foreground/50">

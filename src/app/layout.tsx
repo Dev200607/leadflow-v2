@@ -6,8 +6,8 @@ import { AuthProvider } from '@/components/auth-provider';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  title: 'LeadFlow v2 - Automated Lead Capture & Enrichment',
-  description: 'Capture, enrich, and qualify leads automatically with Next.js, n8n, and Supabase',
+  title: 'LeadFlow v2 - Automated Lead Capture & Scoring',
+  description: 'Capture, score, and qualify leads automatically with Next.js, n8n, and Supabase',
 };
 
 export const viewport: Viewport = {

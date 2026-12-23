@@ -17,8 +17,8 @@ export default function HomePage() {
     },
     {
       icon: Database,
-      title: 'Auto Enrichment',
-      description: 'n8n workflows enrich leads with company data, tech stack, and funding info via APIs.',
+      title: 'Auto Scoring',
+      description: 'n8n workflows score each lead on role, company, email and phone.',
       gradient: 'from-violet-500 to-violet-600',
       bgGradient: 'from-violet-500/15 to-violet-600/15',
       borderColor: 'border-violet-500/20',
@@ -34,7 +34,7 @@ export default function HomePage() {
     {
       icon: Clock,
       title: 'Real-time Alerts',
-      description: 'Slack and email notifications for qualified leads (score ≥ 70) within seconds.',
+      description: 'Slack notifications for qualified leads (score ≥ 70) within seconds.',
       gradient: 'from-amber-500 to-amber-600',
       bgGradient: 'from-amber-500/15 to-amber-600/15',
       borderColor: 'border-amber-500/20',
@@ -119,7 +119,7 @@ export default function HomePage() {
 
             {/* Subheadline */}
             <p className="text-xl lg:text-2xl text-muted-foreground/70 mb-10 max-w-2xl mx-auto animate-in stagger-2 text-balance">
-              Capture leads via a public form, enrich them automatically with company data and tech stack
+              Capture leads via a public form, score them automatically
               intelligence, score them 0-100, and get real-time Slack alerts for qualified prospects.
             </p>
 
@@ -165,7 +165,7 @@ export default function HomePage() {
               <span>How It Works</span>
             </div>
             <h2 className="text-4xl lg:text-5xl font-bold tracking-tight mb-6">A Seamless Pipeline From Form to Qualified Lead</h2>
-            <p className="text-lg text-muted-foreground/70 max-w-2xl mx-auto">Everything you need to capture, enrich, and prioritize leads automatically</p>
+            <p className="text-lg text-muted-foreground/70 max-w-2xl mx-auto">Everything you need to capture, score, and prioritize leads automatically</p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -203,7 +203,7 @@ export default function HomePage() {
               </div>
               <h2 className="text-4xl lg:text-5xl font-bold tracking-tight mb-4">Try It Right Now</h2>
               <p className="text-lg text-muted-foreground/70">
-                Submit a test lead with your work email and watch it appear in the dashboard with enrichment data
+                Submit a test lead with your work email and watch it appear in the dashboard with its score
               </p>
             </div>
 
@@ -211,7 +211,7 @@ export default function HomePage() {
               <CardHeader className="pb-3">
                 <CardTitle className="text-2xl">Lead Capture Form</CardTitle>
                 <CardDescription>
-                  Enter your work email to see enrichment in action. We'll mock company data for demo purposes.
+                  Enter your work email to see lead scoring in action.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -288,7 +288,7 @@ export default function HomePage() {
               </div>
               <h2 className="text-3xl lg:text-4xl font-bold tracking-tight mb-4">Ready to Automate Your Pipeline?</h2>
               <p className="text-lg text-muted-foreground/70 mb-8 max-w-lg mx-auto">
-                Join teams capturing, enriching, and qualifying leads automatically. Setup takes 5 minutes.
+                Join teams capturing, scoring, and qualifying leads automatically. Setup takes 5 minutes.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link href="#demo">

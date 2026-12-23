@@ -12,9 +12,9 @@ import { Loader2, LogOut, BarChart3, Users, Sparkles, Zap, Database, Shield, Tar
 
 const features = [
   { icon: Zap, label: 'Real-time', desc: 'Live updates via Supabase' },
-  { icon: Database, label: 'Auto-enrich', desc: 'n8n workflow pipeline' },
+  { icon: Database, label: 'Auto-scoring', desc: 'n8n workflow pipeline' },
   { icon: Shield, label: 'Smart scoring', desc: '0-100 qualification' },
-  { icon: Users, label: 'Team ready', desc: 'Slack & email alerts' },
+  { icon: Users, label: 'Team ready', desc: 'Slack alerts' },
 ];
 
 export function DashboardClient() {
