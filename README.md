@@ -1,6 +1,12 @@
 # LeadFlow v2: Automated Lead Capture and Scoring
 
+![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?logo=supabase&logoColor=white)
+![n8n](https://img.shields.io/badge/n8n-EA4B71?logo=n8n&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow)
+
 **Live demo:** https://leadflow-v2-ten.vercel.app
+
 
 LeadFlow captures website leads, scores them automatically and alerts the team on Slack about the qualified ones.
 
@@ -14,16 +20,7 @@ LeadFlow captures website leads, scores them automatically and alerts the team o
 
 ## Architecture
 
-```text
-Lead form -> Next.js API -> Supabase (save lead)
-                  |
-                  v
-             n8n webhook -> Score lead -> Supabase (save score)
-                                 |
-                                 +-- score 70+ --> Slack alert
-
-Dashboard <- Supabase
-```
+![Architecture](architecture.svg)
 
 ## How it works
 
