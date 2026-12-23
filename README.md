@@ -14,7 +14,7 @@ LeadFlow captures website leads, scores them automatically and alerts the team o
 
 ## Architecture
 
-```mermaid
+```text
 Lead form -> Next.js API -> Supabase (save lead)
                   |
                   v
