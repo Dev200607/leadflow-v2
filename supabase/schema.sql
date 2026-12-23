@@ -91,3 +91,5 @@ begin
   where id = lead_id;
 end;
 $$;
+grant select, insert, update on public.leads to service_role;
+grant select, update on public.leads to authenticated;
