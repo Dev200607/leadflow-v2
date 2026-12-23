@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServiceClient } from '@/lib/supabase/server';
+import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { leadFormSchema } from '@/lib/validations';
 
 export async function POST(request: NextRequest) {
@@ -77,7 +77,11 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  try {
+  try {const auth = await createClient();
+const { data: { user } } = await auth.auth.getUser();
+if (!user) {
+  return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+}
     const supabase = await createServiceClient();
     const { searchParams } = new URL(request.url);
 
