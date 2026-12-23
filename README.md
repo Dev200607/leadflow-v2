@@ -15,14 +15,14 @@ LeadFlow captures website leads, scores them automatically and alerts the team o
 ## Architecture
 
 ```mermaid
-flowchart LR
-  A[Lead form] --> B[Next.js API]
-  B --> C[(Supabase)]
-  B --> D[n8n webhook]
-  D --> E[Score lead]
-  E --> C
-  E -->|score 70+| F[Slack]
-  C --> G[Dashboard]
+Lead form -> Next.js API -> Supabase (save lead)
+                  |
+                  v
+             n8n webhook -> Score lead -> Supabase (save score)
+                                 |
+                                 +-- score 70+ --> Slack alert
+
+Dashboard <- Supabase
 ```
 
 ## How it works
